@@ -1,13 +1,26 @@
 ---
 name: brave-search
-description: Brave Search API for web search with region-specific and localized results.
+description: Web search skill supporting Brave Search and Tavily providers with region-specific and localized results.
 ---
 
-# Brave Search API
+# Web Search Skill (Brave + Tavily)
 
-Brave Search API provides fast, privacy-focused web search with region-specific and localized results.
+This skill provides web search via two configurable providers: **Brave Search** (default) and **Tavily**.
+
+## Provider Selection
+
+Set the `SEARCH_PROVIDER` environment variable to choose a provider:
+
+- `brave` (default) — Uses Brave Search API
+- `tavily` — Uses Tavily Search API
+
+```bash
+export SEARCH_PROVIDER=tavily  # or brave (default)
+```
 
 ## Configuration
+
+### Brave Search
 
 API credentials are stored in `~/.clawdbot/brave-search-config.json`:
 ```json
@@ -15,6 +28,24 @@ API credentials are stored in `~/.clawdbot/brave-search-config.json`:
   "apiKey": "your_brave_search_api_key_here"
 }
 ```
+
+### Tavily
+
+Tavily credentials can be provided via environment variable or config file:
+
+**Option 1: Environment variable (recommended)**
+```bash
+export TAVILY_API_KEY="tvly-your_tavily_api_key_here"
+```
+
+**Option 2: Config file** (`~/.clawdbot/tavily-config.json`):
+```json
+{
+  "apiKey": "tvly-your_tavily_api_key_here"
+}
+```
+
+Get your Tavily API key at https://app.tavily.com (1,000 free API credits/month).
 
 ## API Endpoint
 
@@ -169,15 +200,82 @@ Common language codes:
 - `images` - Image search
 - `videos` - Video search
 
+## Tavily API
+
+### Endpoint
+
+**Base URL:** `https://api.tavily.com/search` (POST)
+
+### Tavily Query Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `api_key` | string | Yes | Tavily API key |
+| `query` | string | Yes | Search query string (max 400 chars) |
+| `max_results` | integer | No | Number of results (default: 10) |
+| `search_depth` | string | No | "basic" or "advanced" (default: basic) |
+| `topic` | string | No | "general", "news", or "finance" |
+| `time_range` | string | No | "day", "week", "month", "year" |
+| `include_domains` | array | No | Restrict results to specific domains |
+| `exclude_domains` | array | No | Exclude specific domains |
+
+### Tavily Response Format
+
+```json
+{
+  "results": [
+    {
+      "title": "Page Title",
+      "url": "https://example.com",
+      "content": "Page content snippet...",
+      "score": 0.95
+    }
+  ],
+  "query": "search query"
+}
+```
+
+### Tavily Usage Examples
+
+#### Basic Search
+```bash
+curl -s -X POST 'https://api.tavily.com/search' \
+  -H 'Content-Type: application/json' \
+  -d '{"api_key": "{apiKey}", "query": "AI agents", "max_results": 10}' \
+  | jq '.results[] | {title, url}'
+```
+
+#### News Search (Past Week)
+```bash
+curl -s -X POST 'https://api.tavily.com/search' \
+  -H 'Content-Type: application/json' \
+  -d '{"api_key": "{apiKey}", "query": "OpenAI", "topic": "news", "time_range": "week", "max_results": 10}' \
+  | jq '.results[]'
+```
+
+#### Japanese Search (Best-Effort Locale)
+```bash
+curl -s -X POST 'https://api.tavily.com/search' \
+  -H 'Content-Type: application/json' \
+  -d '{"api_key": "{apiKey}", "query": "AIエージェント (日本語 Japan)", "country": "japan", "max_results": 10}' \
+  | jq '.results[]'
+```
+
 ## Rate Limits
 
+### Brave Search
 - Free tier: 2,000 requests per month
 - Check subscription for current limits
 
+### Tavily
+- Free tier: 1,000 API credits per month
+- Check https://app.tavily.com for current limits
+
 ## Notes
 
-- Always include `X-Subscription-Token` header with API key
-- URL-encode query parameters
+- Always include `X-Subscription-Token` header with API key (Brave)
+- Tavily uses POST requests with JSON body; Brave uses GET with query parameters
+- URL-encode query parameters (Brave)
 - Use `jq` for JSON parsing
-- The API returns gzip-encoded responses by default
-- Results include title, URL, description, and metadata
+- Set `SEARCH_PROVIDER=tavily` to switch to Tavily; default is Brave
+- Tavily supports a `country` parameter for locale targeting (e.g., `"country": "japan"`); Japanese queries also prepend locale context for additional relevance
