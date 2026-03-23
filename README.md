@@ -1,10 +1,10 @@
 # Brave Search Skill for OpenClaw
 
-Brave Search API skill for OpenClaw - Privacy-focused web search with region-specific and localized results.
+Web search skill for OpenClaw supporting **Brave Search** and **Tavily** as configurable providers.
 
 ## About
 
-This skill enables OpenClaw agents to perform web searches using the Brave Search API. It provides fast, privacy-focused search results with support for region filtering, language selection, and various search types (web, news, images, videos).
+This skill enables OpenClaw agents to perform web searches using either the Brave Search API or the Tavily Search API. It provides fast search results with support for region filtering, language selection, news search, and freshness filters. The active provider is selected via the `SEARCH_PROVIDER` environment variable.
 
 ## Features
 
@@ -12,9 +12,10 @@ This skill enables OpenClaw agents to perform web searches using the Brave Searc
 - 🌍 **Region-Specific** - Filter results by country (JP, US, GB, DE, etc.)
 - 🌐 **Localized Results** - Language-specific search (ja, en, de, fr, es)
 - 📰 **News Search** - Recent news articles
-- 🖼️ **Image Search** - Image results
-- 🎥 **Video Search** - Video results
+- 🖼️ **Image Search** - Image results (Brave only)
+- 🎥 **Video Search** - Video results (Brave only)
 - 📅 **Freshness Filters** - Search by time period (past day/week/month/year)
+- 🔄 **Dual Provider** - Switch between Brave Search and Tavily at runtime
 
 ## Installation
 
@@ -23,17 +24,46 @@ This skill enables OpenClaw agents to perform web searches using the Brave Searc
    cp -r brave-search ~/.openclaw/workspace/skills/
    ```
 
-2. Create the API configuration file:
-   ```bash
-   mkdir -p ~/.clawdbot
-   cat > ~/.clawdbot/brave-search-config.json << 'EOF'
-   {
-     "apiKey": "your_brave_search_api_key_here"
-   }
-   EOF
-   ```
+2. Configure your search provider(s):
 
-3. Replace `your_brave_search_api_key_here` with your actual Brave Search API key.
+### Brave Search Setup
+
+Create the API configuration file:
+```bash
+mkdir -p ~/.clawdbot
+cat > ~/.clawdbot/brave-search-config.json << 'EOF'
+{
+  "apiKey": "your_brave_search_api_key_here"
+}
+EOF
+```
+
+Replace `your_brave_search_api_key_here` with your actual Brave Search API key.
+
+### Tavily Setup
+
+Set the Tavily API key via environment variable (recommended):
+```bash
+export TAVILY_API_KEY="tvly-your_tavily_api_key_here"
+```
+
+Or create a config file:
+```bash
+cat > ~/.clawdbot/tavily-config.json << 'EOF'
+{
+  "apiKey": "tvly-your_tavily_api_key_here"
+}
+EOF
+```
+
+Get your Tavily API key at https://app.tavily.com (1,000 free API credits/month).
+
+### Provider Selection
+
+Set `SEARCH_PROVIDER` to choose the active provider (defaults to `brave`):
+```bash
+export SEARCH_PROVIDER=tavily  # or brave (default)
+```
 
 ## Usage
 
@@ -86,13 +116,31 @@ curl -X GET 'https://api.search.brave.com/res/v1/web/search?q=AI%20research&fres
 
 ## Configuration
 
+### Brave Search
 API credentials are stored in `~/.clawdbot/brave-search-config.json`:
-
 ```json
 {
   "apiKey": "your_api_key_here"
 }
 ```
+
+### Tavily
+API key via environment variable or `~/.clawdbot/tavily-config.json`:
+```bash
+export TAVILY_API_KEY="tvly-your_api_key_here"
+```
+```json
+{
+  "apiKey": "tvly-your_api_key_here"
+}
+```
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `SEARCH_PROVIDER` | Active search provider (`brave` or `tavily`) | `brave` |
+| `TAVILY_API_KEY` | Tavily API key (alternative to config file) | — |
 
 ## Query Parameters
 
@@ -138,13 +186,18 @@ Common language codes:
 ## Requirements
 
 - OpenClaw workspace
-- Brave Search API key
+- Brave Search API key and/or Tavily API key
 - `curl` and `jq` for scripts
 
 ## Rate Limits
 
+### Brave Search
 - Free tier: 2,000 requests per month
 - Check your subscription for current limits
+
+### Tavily
+- Free tier: 1,000 API credits per month
+- Check https://app.tavily.com for current limits
 
 ## License
 
