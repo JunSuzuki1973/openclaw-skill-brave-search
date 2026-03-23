@@ -12,6 +12,11 @@ if [ "$SEARCH_PROVIDER" = "tavily" ]; then
     API_KEY=$(cat ~/.clawdbot/tavily-config.json 2>/dev/null | jq -r '.apiKey')
   fi
 
+  if [ -z "$API_KEY" ] || [ "$API_KEY" = "null" ]; then
+    echo "Error: TAVILY_API_KEY not set and ~/.clawdbot/tavily-config.json not found" >&2
+    exit 1
+  fi
+
   curl -s -X POST "https://api.tavily.com/search" \
     -H "Content-Type: application/json" \
     -d "$(jq -n --arg q "$QUERY" --arg key "$API_KEY" '{

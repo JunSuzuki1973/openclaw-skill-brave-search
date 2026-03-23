@@ -12,6 +12,11 @@ if [ "$SEARCH_PROVIDER" = "tavily" ]; then
     API_KEY=$(cat ~/.clawdbot/tavily-config.json 2>/dev/null | jq -r '.apiKey')
   fi
 
+  if [ -z "$API_KEY" ] || [ "$API_KEY" = "null" ]; then
+    echo "Error: TAVILY_API_KEY not set and ~/.clawdbot/tavily-config.json not found" >&2
+    exit 1
+  fi
+
   LOCALIZED_QUERY="$QUERY (日本語 Japan)"
 
   curl -s -X POST "https://api.tavily.com/search" \
@@ -22,7 +27,7 @@ if [ "$SEARCH_PROVIDER" = "tavily" ]; then
       max_results: 10,
       search_depth: "basic",
       topic: "general",
-      include_domains: [".jp"]
+      country: "japan"
     }')" \
     | jq '.results[]'
 else

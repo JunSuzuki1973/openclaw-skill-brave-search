@@ -257,7 +257,7 @@ curl -s -X POST 'https://api.tavily.com/search' \
 ```bash
 curl -s -X POST 'https://api.tavily.com/search' \
   -H 'Content-Type: application/json' \
-  -d '{"api_key": "{apiKey}", "query": "AIエージェント (日本語 Japan)", "include_domains": [".jp"], "max_results": 10}' \
+  -d '{"api_key": "{apiKey}", "query": "AIエージェント (日本語 Japan)", "country": "japan", "max_results": 10}' \
   | jq '.results[]'
 ```
 
@@ -278,4 +278,4 @@ curl -s -X POST 'https://api.tavily.com/search' \
 - URL-encode query parameters (Brave)
 - Use `jq` for JSON parsing
 - Set `SEARCH_PROVIDER=tavily` to switch to Tavily; default is Brave
-- Tavily does not have a direct country/language filter; Japanese queries prepend locale context as a best-effort substitute
+- Tavily supports a `country` parameter for locale targeting (e.g., `"country": "japan"`); Japanese queries also prepend locale context for additional relevance
